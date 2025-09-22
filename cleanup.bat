@@ -1,0 +1,1 @@
+for %%f in (".\slide_*") do del "%%f"

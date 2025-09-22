@@ -18,6 +18,55 @@ macro_rules! write_slide {
     }};
 }
 
+const HTML_HEAD: &'static [u8] = b"\
+    <head><style>\
+    ul {\
+        text-align: left;\
+        padding-left: 20px;\
+        margin: 2px 0;\
+        width: fit-content;\
+    }\
+    li {\
+        list-style-position: outside;\
+        line-height: 1.5;\
+        margin: 1px 0;\
+    }\
+    html {\
+        font-size: 16px;\
+    }\
+    .center-container {\
+        display: flex;\
+        justify-content: center;\
+        margin: 0;\
+        padding: 20px;\
+    }\
+    body {\
+        background-color: #080809;\
+        color: rgb(240, 240, 240);\
+    }\
+    .content-block {\
+        text-align: left;\
+        line-height: 1.2;\
+    }\
+    .text-line {\
+        margin: 1px 0;\
+        white-space: nowrap;\
+    }\
+    .big {\
+        font-size: 20px;\
+    }\
+    </style></head>";
+
+const HTML_TEXT_LINE_OPEN: &'static [u8] = b"<div class=\"text-line\">";
+const HTML_TEXT_LINE_CLOSE: &'static [u8] = b"</div>";
+const HTML_TEXT_LINE_BIG_OPEN: &'static [u8] = b"<div class=\"text-line big\">";
+const HTML_TEXT_LINE_BIG_CLOSE: &'static [u8] = b"</div>";
+const HTML_CONTAINER_OPEN: &'static [u8] = b"<div class=\"center-container\"><div class=\"content-block\">";
+const HTML_CONTAINER_CLOSE: &'static [u8] = b"</div></div>";
+const HTML_LIST_OPEN: &'static [u8] = b"<ul>"; 
+const HTML_LIST_CLOSE: &'static [u8] = b"</ul>"; 
+
+// TODO: change next and prev links to nicer buttons
 fn main() {
     let a: Vec<_> = std::env::args().collect();
 
@@ -44,10 +93,12 @@ fn main() {
 
                 if let Some(file) = slide.1.as_mut() {
                     if in_list {
-                        write_slide!(file, b"</ul>");
+                        write_slide!(file, HTML_LIST_CLOSE);
+                        in_list = false;
                     }
-                    write_slide!(file, b"<tr/></table>");
-                    write_slide!(file, b"</html></body>");
+
+                    write_slide!(file, HTML_CONTAINER_CLOSE);
+                    write_slide!(file, b"</body></html>");
                 };
 
                 slide.1 = None;
@@ -58,17 +109,16 @@ fn main() {
                         let Ok(mut file) = File::create(&format!("slide_{}.html", slide.0)) else {
                             fail!("Unlucky peperoni.");
                         };
-                        write_slide!(file, b"<html><body>");
-                        write_slide!(file, b"<style>.bigger { font-size: 1.5em; }</style>");
-                        write_slide!(
-                            file,
-                            b"<table align=center width=\"800\"><tr><td align=left>"
-                        );
+
+                        write_slide!(file, b"<html>");
+                        write_slide!(file, HTML_HEAD);
+                        write_slide!(file, b"<body>");
+                        write_slide!(file, b"<table align=center width=\"800\"><tr><td align=left>");
                         write_slide!(file, format!("<a href=\"slide_{}.html\">prev</a>", slide.0.saturating_sub(1)).as_bytes());
                         write_slide!(file, b"</td><td align=right>");
                         write_slide!(file, format!("<a href=\"slide_{}.html\">next</a>", slide.0 + 1).as_bytes());
                         write_slide!(file, b"</td></tr></table>");
-                        write_slide!(file, b"<table align=center width=\"100\"><tr>");
+                        write_slide!(file, HTML_CONTAINER_OPEN);
                         file
                     });
                 }
@@ -77,25 +127,40 @@ fn main() {
 
                 if l.chars().nth(0) == Some('*') {
                     if !in_list {
-                        write_slide!(file, b"<ul>");
+                        write_slide!(file, HTML_LIST_OPEN);
                         in_list = true;
                     }
 
                     write_slide!(file, format!("<li>{}</li>", &l[1..]).as_bytes());
                 } else {
                     if in_list {
-                        write_slide!(file, b"</ul>");
+                        write_slide!(file, HTML_LIST_CLOSE);
                         in_list = false;
                     }
-                if l.chars().nth(0) == Some('#') { 
-                    l = &l[1..];
-                    write_slide!(file, format!("<center><b><p class=\"bigger\">{}</p></b></center>", &l).as_bytes());
-                 } else {
-                 
-                    write_slide!(file, format!("<center>{}</center>", &l).as_bytes());
-                 }
+
+                    if l.chars().nth(0) == Some('#') {
+                        l = &l[1..];
+                        write_slide!(file, HTML_TEXT_LINE_BIG_OPEN);
+                        write_slide!(file, l.as_bytes());
+                        write_slide!(file, HTML_TEXT_LINE_BIG_CLOSE);
+                    } else {
+                        write_slide!(file, HTML_TEXT_LINE_OPEN);
+                        write_slide!(file, l.as_bytes());
+                        write_slide!(file, HTML_TEXT_LINE_CLOSE);
+                    }
                 }
             }
         }
+    }
+
+    if slide.1.is_some() {
+        let file = slide.1.as_mut().unwrap();
+
+        if in_list {
+            write_slide!(file, HTML_LIST_CLOSE);
+        }
+
+        write_slide!(file, HTML_CONTAINER_CLOSE);
+        write_slide!(file, b"</body></html>");
     }
 }
