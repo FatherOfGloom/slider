@@ -32,7 +32,7 @@ const HTML_HEAD: &'static [u8] = b"\
         margin: 1px 0;\
     }\
     html {\
-        font-size: 16px;\
+        font-size: 20px;\
     }\
     .center-container {\
         display: flex;\
@@ -53,7 +53,23 @@ const HTML_HEAD: &'static [u8] = b"\
         white-space: nowrap;\
     }\
     .big {\
-        font-size: 20px;\
+        font-size: 24px;\
+    }\
+    .dark-button {\
+        background-color: #333;\
+        color: #eee;\
+        border: none;\
+        padding: 10px 20px;\
+        border-radius: 5px;\
+        cursor: pointer;\
+        font-size: 16px;\
+        transition: background-color 0.3s ease, transform 0.2s ease;\
+    }\
+    .dark-button:hover {\
+        background-color: #555;\
+    }\
+    .dark-button:active {\
+        background-color: #222;\
     }\
     </style></head>";
 
@@ -66,7 +82,6 @@ const HTML_CONTAINER_CLOSE: &'static [u8] = b"</div></div>";
 const HTML_LIST_OPEN: &'static [u8] = b"<ul>"; 
 const HTML_LIST_CLOSE: &'static [u8] = b"</ul>"; 
 
-// TODO: change next and prev links to nicer buttons
 fn main() {
     let a: Vec<_> = std::env::args().collect();
 
@@ -110,14 +125,15 @@ fn main() {
                             fail!("Unlucky peperoni.");
                         };
 
+                        write_slide!(file, b"<!DOCTYPE html>");
                         write_slide!(file, b"<html>");
                         write_slide!(file, HTML_HEAD);
                         write_slide!(file, b"<body>");
-                        write_slide!(file, b"<table align=center width=\"800\"><tr><td align=left>");
-                        write_slide!(file, format!("<a href=\"slide_{}.html\">prev</a>", slide.0.saturating_sub(1)).as_bytes());
+                        write_slide!(file, b"<div class=\"center-container\"><table align=center width=\"1000\"><tr><td align=left>");
+                        write_slide!(file, format!("<button class=\"dark-button\" onclick=\"location.href='slide_{}.html'\" type=\"button\">prev</button>", slide.0.saturating_sub(1)).as_bytes());
                         write_slide!(file, b"</td><td align=right>");
-                        write_slide!(file, format!("<a href=\"slide_{}.html\">next</a>", slide.0 + 1).as_bytes());
-                        write_slide!(file, b"</td></tr></table>");
+                        write_slide!(file, format!("<button class=\"dark-button\" onclick=\"location.href='slide_{}.html'\" type=\"button\">next</button>", slide.0 + 1).as_bytes());
+                        write_slide!(file, b"</td></tr></table></div>");
                         write_slide!(file, HTML_CONTAINER_OPEN);
                         file
                     });
