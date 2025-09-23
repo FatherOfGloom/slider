@@ -85,14 +85,16 @@ const HTML_LIST_CLOSE: &'static [u8] = b"</ul>";
 fn main() {
     let a: Vec<_> = std::env::args().collect();
 
-    assert!(a.len() == 2);
+    if a.len() != 2 {
+        fail!("Usage: slider [path-to-text-file]");
+    }
 
     let file_path = &a[1];
     let file = std::fs::read_to_string(file_path);
 
     let Ok(file) = file else {
         fail!(
-            "Unable to open file {}. Error: {}",
+            "Unable to open file '{}'. Error: {}",
             file_path,
             file.unwrap_err().to_string()
         );
